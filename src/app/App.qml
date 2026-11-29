@@ -345,6 +345,35 @@ ApplicationWindow {
         return app.connected;
     }
 
+    // 波特率：非法输入回退 115200，避免把 NaN 传给后端
+    function serialBaudRate() {
+        const value = parseInt(baudCombo.editText.trim(), 10);
+        return isFinite(value) && value > 0 ? value : 115200;
+    }
+
+    function applySerialParams() {
+        app.openSerialAdvanced(portCombo.currentText,
+                               window.serialBaudRate(),
+                               5 + dataBitsCombo.currentIndex,
+                               parityCombo.currentIndex === 0 ? 0
+                                   : (parityCombo.currentIndex === 1 ? 2 : 3),
+                               stopBitsCombo.currentIndex === 0 ? 1
+                                   : (stopBitsCombo.currentIndex === 1 ? 3 : 2),
+                               flowCombo.currentIndex,
+                               dtrCheck.checked,
+                               rtsCheck.checked);
+    }
+
+    // 已连接时改串口参数：立刻按新参数重开。不重开的话界面改了、
+    // 实际还在用旧参数，看起来就是"不生效"。
+    function reopenSerialIfConnected() {
+        if (window.transportIndex !== 0 || !app.connected)
+            return;
+        if (portCombo.currentText.length === 0)
+            return;
+        window.applySerialParams();
+    }
+
     function toggleConnection() {
         if (isConnected()) {
             app.closeTransport();
@@ -353,16 +382,7 @@ ApplicationWindow {
 
         switch (transportIndex) {
         case 0:
-            app.openSerialAdvanced(portCombo.currentText,
-                                   parseInt(baudCombo.currentText),
-                                   5 + dataBitsCombo.currentIndex,
-                                   parityCombo.currentIndex === 0 ? 0
-                                       : (parityCombo.currentIndex === 1 ? 2 : 3),
-                                   stopBitsCombo.currentIndex === 0 ? 1
-                                       : (stopBitsCombo.currentIndex === 1 ? 3 : 2),
-                                   flowCombo.currentIndex,
-                                   dtrCheck.checked,
-                                   rtsCheck.checked);
+            window.applySerialParams();
             break;
         case 1:
             app.openTcpClient(hostField.text,
@@ -647,6 +667,8 @@ ApplicationWindow {
                                     if (count > 0)
                                         currentIndex = 0;
                                 }
+                                onActivated: window.reopenSerialIfConnected()
+                                onAccepted: window.reopenSerialIfConnected()
                             }
                             Button {
                                 text: qsTr("刷新")
@@ -662,7 +684,9 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 editable: true
                                 model: ["9600", "115200", "921600", "1000000", "2000000"]
-                                currentIndex: 2
+                                currentIndex: 1
+                                onActivated: window.reopenSerialIfConnected()
+                                onAccepted: window.reopenSerialIfConnected()
                             }
                         }
 
@@ -675,12 +699,14 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 model: ["5", "6", "7", "8"]
                                 currentIndex: 3
+                                onActivated: window.reopenSerialIfConnected()
                             }
                             Label { text: qsTr("校验") }
                             ComboBox {
                                 id: parityCombo
                                 Layout.fillWidth: true
                                 model: [qsTr("无"), qsTr("偶"), qsTr("奇")]
+                                onActivated: window.reopenSerialIfConnected()
                             }
                         }
 
@@ -692,12 +718,14 @@ ApplicationWindow {
                                 id: stopBitsCombo
                                 Layout.fillWidth: true
                                 model: ["1", "1.5", "2"]
+                                onActivated: window.reopenSerialIfConnected()
                             }
                             Label { text: qsTr("流控") }
                             ComboBox {
                                 id: flowCombo
                                 Layout.fillWidth: true
                                 model: [qsTr("无"), qsTr("硬件"), qsTr("软件")]
+                                onActivated: window.reopenSerialIfConnected()
                             }
                         }
 
