@@ -1872,13 +1872,17 @@ ApplicationWindow {
                                     elide: Text.ElideRight
                                 }
                                 RowLayout {
-                                    Layout.preferredWidth: window.dp(122)
-                                    Layout.minimumWidth: window.dp(100)
+                                    // 固定宽度：TextEdit 的 implicitWidth 会随数字位数变化，
+                                    // 只给 preferredWidth 时各行宽窄不一。
+                                    Layout.preferredWidth: window.dp(126)
+                                    Layout.minimumWidth: window.dp(126)
+                                    Layout.maximumWidth: window.dp(126)
                                     spacing: window.dp(2)
 
                                     TextField {
                                         id: valueField
                                         Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
                                         text: window.formatNumber(model.value)
                                         horizontalAlignment: TextInput.AlignRight
                                         inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -1902,13 +1906,15 @@ ApplicationWindow {
 
                                     ColumnLayout {
                                         spacing: 0
-                                        Layout.preferredWidth: window.dp(20)
+                                        Layout.preferredWidth: window.dp(18)
+                                        Layout.minimumWidth: window.dp(18)
+                                        Layout.maximumWidth: window.dp(18)
 
                                         ToolButton {
                                             text: "\u25B2"
                                             font.pixelSize: window.fontPx(7)
                                             padding: 0
-                                            Layout.preferredWidth: window.dp(20)
+                                            Layout.preferredWidth: window.dp(18)
                                             Layout.preferredHeight: window.dp(14)
                                             onClicked: sliderDelegate.stepValue(1)
                                             ToolTip.visible: hovered
@@ -1918,7 +1924,7 @@ ApplicationWindow {
                                             text: "\u25BC"
                                             font.pixelSize: window.fontPx(7)
                                             padding: 0
-                                            Layout.preferredWidth: window.dp(20)
+                                            Layout.preferredWidth: window.dp(18)
                                             Layout.preferredHeight: window.dp(14)
                                             onClicked: sliderDelegate.stepValue(-1)
                                             ToolTip.visible: hovered

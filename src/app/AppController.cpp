@@ -4374,6 +4374,9 @@ void AppController::onClientsChanged(const QList<quint64>& ids,
     clientLabels_ = labels;
     activeClientId_ = activeId;
     emit clientsChanged();
+    // TCP 服务端「有人在监听」和「真的有客户端连上来」是两回事，
+    // 客户端接入/断开要立刻告诉手机，否则面板只能显示一个模糊的已连接。
+    pushRemoteLink();
 }
 
 void AppController::onStreamReset(quint64 /*generation*/)
