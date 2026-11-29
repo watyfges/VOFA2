@@ -345,6 +345,21 @@ ApplicationWindow {
         return app.connected;
     }
 
+    // 手机改了串口参数后，PC 界面要跟着回填，不然两边显示不一致
+    function syncSerialParams() {
+        if (app.serialPortName.length > 0)
+            portCombo.editText = app.serialPortName;
+        baudCombo.editText = String(app.serialBaud);
+        dataBitsCombo.currentIndex = Math.max(0, Math.min(3, app.serialDataBits - 5));
+        parityCombo.currentIndex = app.serialParity === 2 ? 1
+            : (app.serialParity === 3 ? 2 : 0);
+        stopBitsCombo.currentIndex = app.serialStopBits === 3 ? 1
+            : (app.serialStopBits === 2 ? 2 : 0);
+        flowCombo.currentIndex = Math.max(0, Math.min(2, app.serialFlowControl));
+        dtrCheck.checked = app.serialDtr;
+        rtsCheck.checked = app.serialRts;
+    }
+
     // 波特率：非法输入回退 115200，避免把 NaN 传给后端
     function serialBaudRate() {
         const value = parseInt(baudCombo.editText.trim(), 10);
@@ -2048,6 +2063,7 @@ ApplicationWindow {
             clientPortField.text = app.tcpClientPort;
             bannerField.text = app.tcpClientBanner;
             serverPortField.text = app.tcpServerPort;
+            window.syncSerialParams();
         }
         function onChannelSettingsChanged() {
             window.syncChannelSettings();
@@ -2140,6 +2156,7 @@ ApplicationWindow {
         clientPortField.text = app.tcpClientPort;
         bannerField.text = app.tcpClientBanner;
         serverPortField.text = app.tcpServerPort;
+        window.syncSerialParams();
         densityCombo.currentIndex = app.uiPreset >= 0 ? app.uiPreset : 3;
         groupCombo.currentIndex = app.currentGroup;
         if (app.waveformWindowSeconds > 0)

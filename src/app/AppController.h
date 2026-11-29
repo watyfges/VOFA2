@@ -108,6 +108,14 @@ class AppController final : public QObject {
     Q_PROPERTY(int tcpClientPort READ tcpClientPort NOTIFY connectionParamsChanged)
     Q_PROPERTY(QString tcpClientBanner READ tcpClientBanner NOTIFY connectionParamsChanged)
     Q_PROPERTY(int tcpServerPort READ tcpServerPort NOTIFY connectionParamsChanged)
+    Q_PROPERTY(QString serialPortName READ serialPortName NOTIFY connectionParamsChanged)
+    Q_PROPERTY(int serialBaud READ serialBaud NOTIFY connectionParamsChanged)
+    Q_PROPERTY(int serialDataBits READ serialDataBits NOTIFY connectionParamsChanged)
+    Q_PROPERTY(int serialParity READ serialParity NOTIFY connectionParamsChanged)
+    Q_PROPERTY(int serialStopBits READ serialStopBits NOTIFY connectionParamsChanged)
+    Q_PROPERTY(int serialFlowControl READ serialFlowControl NOTIFY connectionParamsChanged)
+    Q_PROPERTY(bool serialDtr READ serialDtr NOTIFY connectionParamsChanged)
+    Q_PROPERTY(bool serialRts READ serialRts NOTIFY connectionParamsChanged)
     Q_PROPERTY(QVariantList channelSettings READ channelSettings NOTIFY channelSettingsChanged)
     Q_PROPERTY(bool waveformPaused READ waveformPaused WRITE setWaveformPaused
                    NOTIFY waveformPausedChanged)
@@ -186,6 +194,39 @@ public:
     [[nodiscard]] bool serialBreak() const { return serialBreak_; }
     Q_INVOKABLE void setSerialBreak(bool enabled);
     [[nodiscard]] QStringList serialPorts() const { return serialPorts_; }
+    [[nodiscard]] QString serialPortName() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/port")).toString();
+    }
+    [[nodiscard]] int serialBaud() const
+    {
+        const auto value = settings_.value(QStringLiteral("connection/serial/baud")).toInt();
+        return value > 0 ? value : 115200;
+    }
+    [[nodiscard]] int serialDataBits() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/dataBits")).toInt(8);
+    }
+    [[nodiscard]] int serialParity() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/parity")).toInt(0);
+    }
+    [[nodiscard]] int serialStopBits() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/stopBits")).toInt(1);
+    }
+    [[nodiscard]] int serialFlowControl() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/flowControl")).toInt(0);
+    }
+    [[nodiscard]] bool serialDtr() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/dtr")).toBool(false);
+    }
+    [[nodiscard]] bool serialRts() const
+    {
+        return settings_.value(QStringLiteral("connection/serial/rts")).toBool(false);
+    }
     [[nodiscard]] QString configDir() const;
     [[nodiscard]] bool recoveredFromAutosave() const { return settings_.recovered(); }
     [[nodiscard]] QVariantList oneClickBindings() const { return oneClickBindings_; }

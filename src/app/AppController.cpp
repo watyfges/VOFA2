@@ -2198,6 +2198,8 @@ void AppController::openSerialAdvanced(const QString& port,
     userClosed_ = false;
     reconnectTimer_.stop();
     transport_.open(config);
+    // 手机上改的端口/波特率也要让 PC 界面跟着变。
+    emit connectionParamsChanged();
 }
 
 void AppController::openDemo()
