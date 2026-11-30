@@ -1750,7 +1750,7 @@ ApplicationWindow {
                             onPressed: function(mouse) {
                                 if (mouse.button === Qt.RightButton) {
                                     mouse.accepted = true;
-                                    logMenu.popup();
+                                    receiveMenu.popup();
                                     return;
                                 }
                                 logText.frozen = true;
@@ -1766,37 +1766,6 @@ ApplicationWindow {
                             }
                             onWheel: function(wheel) {
                                 wheel.accepted = false;
-                            }
-                        }
-
-                        Menu {
-                            id: logMenu
-                            MenuItem {
-                                text: qsTr("复制")
-                                enabled: logText.selectedText.length > 0
-                                onTriggered: logText.copy()
-                            }
-                            MenuItem {
-                                text: qsTr("全选")
-                                enabled: logText.length > 0
-                                onTriggered: logText.selectAll()
-                            }
-                            MenuItem {
-                                text: qsTr("清空")
-                                enabled: logText.length > 0
-                                onTriggered: {
-                                    logText.frozen = false;
-                                    app.clearReceive();
-                                }
-                            }
-                            MenuSeparator {}
-                            MenuItem {
-                                text: logText.frozen ? qsTr("继续刷新") : qsTr("暂停刷新")
-                                onTriggered: {
-                                    logText.frozen = !logText.frozen;
-                                    if (!logText.frozen)
-                                        logText.text = app.receiveText;
-                                }
                             }
                         }
 
@@ -2247,6 +2216,38 @@ ApplicationWindow {
         } else {
             x = Math.max(0, Math.round((Screen.width - width) / 2));
             y = Math.max(0, Math.round((Screen.height - height) / 2));
+        }
+    }
+
+    // 接收区右键菜单：复制 / 全选 / 清空 / 暂停刷新
+    Menu {
+        id: receiveMenu
+        MenuItem {
+            text: qsTr("复制")
+            enabled: logText.selectedText.length > 0
+            onTriggered: logText.copy()
+        }
+        MenuItem {
+            text: qsTr("全选")
+            enabled: logText.length > 0
+            onTriggered: logText.selectAll()
+        }
+        MenuItem {
+            text: qsTr("清空")
+            enabled: logText.length > 0
+            onTriggered: {
+                logText.frozen = false;
+                app.clearReceive();
+            }
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: logText.frozen ? qsTr("继续刷新") : qsTr("暂停刷新")
+            onTriggered: {
+                logText.frozen = !logText.frozen;
+                if (!logText.frozen)
+                    logText.text = app.receiveText;
+            }
         }
     }
 
