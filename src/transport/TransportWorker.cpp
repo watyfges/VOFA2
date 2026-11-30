@@ -132,6 +132,7 @@ void TransportWorker::openSerial(const TransportConfig& config)
 
     if (!serial_->open(QIODevice::ReadWrite)) {
         const auto error = serial_->errorString();
+        serial_->disconnect(this);
         serial_->deleteLater();
         serial_ = nullptr;
         setState(ConnectionState::Error, error);
@@ -500,6 +501,9 @@ void TransportWorker::resetParser()
 void TransportWorker::closeAll()
 {
     if (serial_ != nullptr) {
+        // 设备已拔出时 close()/析构可能再抛 errorOccurred；先断信号，
+        // 否则槽里会把这个对象 deleteLater 掉，外层的 delete 就重复释放了。
+        serial_->disconnect(this);
         serial_->close();
         delete serial_;
         serial_ = nullptr;

@@ -1745,21 +1745,58 @@ ApplicationWindow {
                         MouseArea {
                             anchors.fill: logScroll
                             propagateComposedEvents: true
-                            acceptedButtons: Qt.LeftButton
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.IBeamCursor
                             onPressed: function(mouse) {
+                                if (mouse.button === Qt.RightButton) {
+                                    mouse.accepted = true;
+                                    logMenu.popup();
+                                    return;
+                                }
                                 logText.frozen = true;
                                 mouse.accepted = false;
                             }
                             onReleased: function(mouse) {
                                 mouse.accepted = false;
-                                if (logText.selectedText.length === 0) {
+                                if (mouse.button === Qt.LeftButton
+                                        && logText.selectedText.length === 0) {
                                     logText.frozen = false;
                                     logText.text = app.receiveText;
                                 }
                             }
                             onWheel: function(wheel) {
                                 wheel.accepted = false;
+                            }
+                        }
+
+                        Menu {
+                            id: logMenu
+                            MenuItem {
+                                text: qsTr("复制")
+                                enabled: logText.selectedText.length > 0
+                                onTriggered: logText.copy()
+                            }
+                            MenuItem {
+                                text: qsTr("全选")
+                                enabled: logText.length > 0
+                                onTriggered: logText.selectAll()
+                            }
+                            MenuItem {
+                                text: qsTr("清空")
+                                enabled: logText.length > 0
+                                onTriggered: {
+                                    logText.frozen = false;
+                                    app.clearReceive();
+                                }
+                            }
+                            MenuSeparator {}
+                            MenuItem {
+                                text: logText.frozen ? qsTr("继续刷新") : qsTr("暂停刷新")
+                                onTriggered: {
+                                    logText.frozen = !logText.frozen;
+                                    if (!logText.frozen)
+                                        logText.text = app.receiveText;
+                                }
                             }
                         }
 

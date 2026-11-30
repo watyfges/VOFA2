@@ -2166,6 +2166,24 @@ void AppController::openSerialAdvanced(const QString& port,
                                        bool dtr,
                                        bool rts)
 {
+    // 设备拔掉后端口已经不在列表里，直接 open 只会得到系统级的
+    // “找不到指定的文件”，先把这种情况挡在 UI 层，并刷新端口列表。
+    if (!port.isEmpty()) {
+        bool present = false;
+        const auto ports = QSerialPortInfo::availablePorts();
+        for (const auto& info : ports) {
+            if (info.portName().compare(port, Qt::CaseInsensitive) == 0) {
+                present = true;
+                break;
+            }
+        }
+        if (!present) {
+            refreshSerialPorts();
+            setError(QStringLiteral("串口 %1 已不存在，请重新选择").arg(port));
+            return;
+        }
+    }
+
     if (transportKind_ != 0) {
         transportKind_ = 0;
         emit transportKindChanged();
