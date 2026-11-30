@@ -2085,14 +2085,6 @@ ApplicationWindow {
             window.transportIndex = app.transportKind;
             transportCombo.currentIndex = app.transportKind;
         }
-        function onReceiveTextChanged() {
-            // 清空日志时强制恢复，否则冻结状态下会一直显示旧内容。
-            if (app.receiveText.length === 0)
-                logText.frozen = false;
-            if (logText.frozen)
-                return;
-            logText.text = app.receiveText;
-        }
         function onConnectionParamsChanged() {
             hostField.text = app.tcpClientHost;
             clientPortField.text = app.tcpClientPort;
@@ -2132,7 +2124,12 @@ ApplicationWindow {
             themeCombo.currentIndex = app.uiTheme;
         }
         function onReceiveTextChanged() {
-            if (!autoScrollBox.checked)
+            // 清空日志时强制恢复，否则冻结状态下会一直显示旧内容。
+            if (app.receiveText.length === 0)
+                logText.frozen = false;
+            if (!logText.frozen)
+                logText.text = app.receiveText;
+            if (!autoScrollBox.checked || logText.frozen)
                 return;
             Qt.callLater(function() {
                 if (logScroll.contentItem)
