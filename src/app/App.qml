@@ -1727,12 +1727,39 @@ ApplicationWindow {
 
                             TextArea {
                                 id: logText
-                                text: app.receiveText
+                                // 不直接绑定：刷屏时每次赋值都会清掉选区，导致选不了字。
+                                Component.onCompleted: text = app.receiveText
                                 textFormat: app.receiveAnsi ? TextEdit.RichText
                                                             : TextEdit.PlainText
                                 readOnly: true
+                                selectByMouse: true
+                                persistentSelection: true
                                 wrapMode: Text.WrapAnywhere
                                 font.family: "monospace"
+                                // 用户按下时冻结刷新，松开且没选中再恢复。
+                                property bool frozen: false
+                            }
+                        }
+
+                        // 只负责感知按下/松开，事件继续交给 TextArea 做选择。
+                        MouseArea {
+                            anchors.fill: logScroll
+                            propagateComposedEvents: true
+                            acceptedButtons: Qt.LeftButton
+                            cursorShape: Qt.IBeamCursor
+                            onPressed: function(mouse) {
+                                logText.frozen = true;
+                                mouse.accepted = false;
+                            }
+                            onReleased: function(mouse) {
+                                mouse.accepted = false;
+                                if (logText.selectedText.length === 0) {
+                                    logText.frozen = false;
+                                    logText.text = app.receiveText;
+                                }
+                            }
+                            onWheel: function(wheel) {
+                                wheel.accepted = false;
                             }
                         }
 
@@ -2057,6 +2084,14 @@ ApplicationWindow {
         function onTransportKindChanged() {
             window.transportIndex = app.transportKind;
             transportCombo.currentIndex = app.transportKind;
+        }
+        function onReceiveTextChanged() {
+            // 清空日志时强制恢复，否则冻结状态下会一直显示旧内容。
+            if (app.receiveText.length === 0)
+                logText.frozen = false;
+            if (logText.frozen)
+                return;
+            logText.text = app.receiveText;
         }
         function onConnectionParamsChanged() {
             hostField.text = app.tcpClientHost;
