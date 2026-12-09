@@ -1091,7 +1091,7 @@ ApplicationWindow {
                         }
                         Button {
                             id: logButton
-                            text: qsTr("日志")
+                            text: qsTr("接收设置")
                             onClicked: logMenu.open()
 
                             Menu {
@@ -1100,7 +1100,7 @@ ApplicationWindow {
 
                                 MenuItem {
                                     id: pauseLogItem
-                                    text: qsTr("暂停日志")
+                                    text: qsTr("暂停接收")
                                     checkable: true
                                     checked: app.receivePaused
                                     onTriggered: app.receivePaused = checked
@@ -1127,6 +1127,7 @@ ApplicationWindow {
                                     onTriggered: app.receiveAnsi = checked
                                 }
                                 MenuItem {
+                                    id: txEchoItem
                                     text: qsTr("日志显示发送")
                                     checkable: true
                                     checked: app.receiveTxEcho
@@ -2106,8 +2107,17 @@ ApplicationWindow {
             timestampItem.checked = app.receiveTimestamps;
             hexItem.checked = app.receiveHex;
             ansiItem.checked = app.receiveAnsi;
+            txEchoItem.checked = app.receiveTxEcho;
             utf8Item.checked = app.receiveEncoding === 0;
             systemEncodingItem.checked = app.receiveEncoding === 1;
+            // 右键菜单里的同名开关，共用 app.receive* 属性，两处必须始终一致。
+            rcPauseItem.checked = app.receivePaused;
+            rcTimestampItem.checked = app.receiveTimestamps;
+            rcHexItem.checked = app.receiveHex;
+            rcAnsiItem.checked = app.receiveAnsi;
+            rcTxEchoItem.checked = app.receiveTxEcho;
+            rcUtf8Item.checked = app.receiveEncoding === 0;
+            rcSystemEncodingItem.checked = app.receiveEncoding === 1;
         }
         function onProtocolChanged() {
             const index = protocolCombo.model.indexOf(app.protocol);
@@ -2219,7 +2229,7 @@ ApplicationWindow {
         }
     }
 
-    // 接收区右键菜单：复制 / 全选 / 清空 / 暂停刷新
+    // 接收区右键菜单：编辑操作 + 与表头「接收设置」同源的显示/过滤开关
     Menu {
         id: receiveMenu
         MenuItem {
@@ -2233,20 +2243,77 @@ ApplicationWindow {
             onTriggered: logText.selectAll()
         }
         MenuItem {
-            text: qsTr("清空")
-            enabled: logText.length > 0
-            onTriggered: {
-                logText.frozen = false;
-                app.clearReceive();
-            }
-        }
-        MenuSeparator {}
-        MenuItem {
             text: logText.frozen ? qsTr("继续刷新") : qsTr("暂停刷新")
             onTriggered: {
                 logText.frozen = !logText.frozen;
                 if (!logText.frozen)
                     logText.text = app.receiveText;
+            }
+        }
+        MenuSeparator {}
+        MenuItem {
+            id: rcPauseItem
+            text: qsTr("暂停接收")
+            checkable: true
+            checked: app.receivePaused
+            onTriggered: app.receivePaused = checked
+        }
+        MenuItem {
+            id: rcTimestampItem
+            text: qsTr("时间戳")
+            checkable: true
+            checked: app.receiveTimestamps
+            onTriggered: app.receiveTimestamps = checked
+        }
+        MenuItem {
+            id: rcHexItem
+            text: qsTr("HEX 显示")
+            checkable: true
+            checked: app.receiveHex
+            onTriggered: app.receiveHex = checked
+        }
+        MenuItem {
+            id: rcAnsiItem
+            text: qsTr("ANSI 颜色")
+            checkable: true
+            checked: app.receiveAnsi
+            onTriggered: app.receiveAnsi = checked
+        }
+        MenuItem {
+            id: rcTxEchoItem
+            text: qsTr("日志显示发送")
+            checkable: true
+            checked: app.receiveTxEcho
+            onTriggered: app.receiveTxEcho = checked
+        }
+        MenuItem {
+            text: app.receiveFilter.length > 0
+                  ? qsTr("过滤…（当前: %1）").arg(app.receiveFilter)
+                  : qsTr("过滤…")
+            onTriggered: filterDialog.open()
+        }
+        MenuSeparator {}
+        MenuItem {
+            id: rcUtf8Item
+            text: qsTr("编码：UTF-8")
+            checkable: true
+            checked: app.receiveEncoding === 0
+            onTriggered: app.receiveEncoding = 0
+        }
+        MenuItem {
+            id: rcSystemEncodingItem
+            text: qsTr("编码：系统 (GBK)")
+            checkable: true
+            checked: app.receiveEncoding === 1
+            onTriggered: app.receiveEncoding = 1
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("清空日志")
+            enabled: logText.length > 0
+            onTriggered: {
+                logText.frozen = false;
+                app.clearReceive();
             }
         }
     }
